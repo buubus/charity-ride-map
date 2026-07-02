@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brest-Nantes Canal Route - Interactive Map</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00A896 0%, #FF6B6B 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .toggle-group label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .toggle-btn.active {
+            background: #00A896;
+            color: white;
+            border-color: #00A896;
+        }
+
+        .toggle-btn:hover {
+            border-color: #00A896;
+        }
+
+        .legend {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-left: auto;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .day1 { background: #FF6B6B; }
+        .day2 { background: #FFD93D; }
+        .day3 { background: #6BCB77; }
+
+        .map-wrap {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #map {
+            width: 100%;
+            height: 700px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Hover lightbox — replaces click popups/alerts */
+        #lightbox {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 300px;
+            max-width: calc(100% - 32px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(4px);
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            border-top: 4px solid #00A896;
+            padding: 16px 18px;
+            font-size: 13px;
+            color: #2C3E50;
+            line-height: 1.5;
+            z-index: 1000;
+            opacity: 0.97;
+            transition: border-color 0.2s ease;
+            pointer-events: none;
+        }
+
+        #lightbox.day1-active { border-top-color: #FF6B6B; }
+        #lightbox.day2-active { border-top-color: #FFD93D; }
+        #lightbox.day3-active { border-top-color: #6BCB77; }
+
+        #lightbox .lb-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 6px;
+            color: #2C3E50;
+        }
+
+        #lightbox .lb-sub {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        #lightbox .lb-row {
+            margin-bottom: 6px;
+        }
+
+        #lightbox .lb-row strong {
+            color: #00A896;
+        }
+
+        #lightbox .lb-section-title {
+            font-weight: 700;
+            margin-top: 10px;
+            margin-bottom: 4px;
+            color: #2C3E50;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        #lightbox ul {
+            padding-left: 18px;
+            margin-bottom: 4px;
+        }
+
+        #lightbox .lb-hint {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* Small hover tooltip: town name + distance */
+        .stop-tooltip {
+            background: #2C3E50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .stop-tooltip::before {
+            border-top-color: #2C3E50;
+        }
+
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info-panel h3 {
+            color: #2C3E50;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .info-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .screenshot-btn {
+            background: #00A896;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .screenshot-btn:hover {
+            background: #008B7A;
+        }
+
+        @media print {
+            .controls, .screenshot-btn, #lightbox {
+                display: none;
+            }
+            #map {
+                height: 900px;
+            }
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: #F5F5F5;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid #00A896;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚴 Brest-Nantes Canal Route</h1>
+            <p>Interactive Map • 246 km • 3 Days • September 26–29 or October 3–6, 2026</p>
+        </div>
+
+        <div class="controls">
+            <div class="toggle-group">
+                <label>Map View:</label>
+                <button class="toggle-btn active" onclick="switchMap('realistic', event)">Realistic (Satellite)</button>
+                <button class="toggle-btn" onclick="switchMap('stylized', event)">Stylized (Illustrated)</button>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color day1"></div>
+                    <span>Day 1 (106 km)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color day2"></div>
+                    <span>Day 2 (48 km)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color day3"></div>
+                    <span>Day 3 (92 km)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-wrap">
+            <div id="map"></div>
+            <div id="lightbox">
+                <div class="lb-title">Brest → Nantes</div>
+                <div class="lb-sub">Hover a stop or route segment</div>
+                <div class="lb-hint">Details, accommodation, and highlights will appear here.</div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📍 Route Information</h3>
+            <div class="info-content">
+                <p><strong>Hover any segment or stop for details.</strong> The route follows the dedicated Canal de Nantes à Brest bicycle path (Vélodyssée), a 100% traffic-free route through scenic Brittany.</p>
+                <p style="margin-top: 10px;"><strong>Each day ends in a town with a train station,</strong> so you can drop off or rejoin as needed.</p>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-label">Total Distance</div>
+                    <div class="stat-value">246 km</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Daily Average</div>
+                    <div class="stat-value">82 km</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Terrain</div>
+                    <div class="stat-value">Flat Canal Towpath</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Difficulty</div>
+                    <div class="stat-value">Beginner-Friendly</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize map with realistic view (satellite)
+        let map = L.map('map').setView([47.8, -3.5], 7);
+        let currentMapType = 'realistic';
+
+        // Tile layers
+        const realisticLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri',
+            maxZoom: 18
+        });
+
+        const stylizedLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        });
+
+        realisticLayer.addTo(map);
+
+        const lightbox = document.getElementById('lightbox');
+
+        function setLightbox(dayClass, html) {
+            lightbox.className = dayClass || '';
+            lightbox.innerHTML = html;
+        }
+
+        function resetLightbox() {
+            setLightbox('', `
+                <div class="lb-title">Brest → Nantes</div>
+                <div class="lb-sub">Hover a stop or route segment</div>
+                <div class="lb-hint">Details, accommodation, and highlights will appear here.</div>
+            `);
+        }
+
+        // Route coordinates (actual Canal de Nantes à Brest path points)
+        const routeCoordinates = [
+            // Day 1: Brest to Pontivy (106 km)
+            [48.3905, -4.4861], // Brest
+            [48.2683, -3.8917], // Châteaulin
+            [48.2925, -3.7042], // Châteauneuf-du-Faou
+            [48.0733, -3.6286], // Carhaix
+            [47.9567, -3.5367], // Rostrenen
+            [47.9317, -3.3283], // Mûr-de-Bretagne
+            [47.9625, -3.1850], // Pontivy
+
+            // Day 2: Pontivy to Josselin (48 km)
+            [47.9625, -3.1850], // Pontivy
+            [47.9892, -2.9792], // Gouarec
+            [47.9217, -2.8450], // Rohan
+            [47.9358, -2.6317], // Josselin
+
+            // Day 3: Josselin to Nantes (92 km)
+            [47.9358, -2.6317], // Josselin
+            [47.8317, -2.4650], // Malestroit
+            [47.7483, -2.4583], // Peillac
+            [47.6517, -2.3050], // Redon
+            [47.5950, -1.9083], // Blain
+            [47.4533, -1.5767], // Nort-sur-Erdre
+            [47.2171, -1.5532]  // Nantes
+        ];
+
+        // Day segments
+        const day1Route = routeCoordinates.slice(0, 7);
+        const day2Route = routeCoordinates.slice(6, 10);
+        const day3Route = routeCoordinates.slice(9, 17);
+
+        const dayLightboxHTML = {
+            day1: `
+                <div class="lb-title">Day 1: Brest → Pontivy</div>
+                <div class="lb-sub">106 km • ~6.5 hours • Difficulty 3/5</div>
+                <div class="lb-section-title">Key stops</div>
+                <ul>
+                    <li>Châteaulin (43 km)</li>
+                    <li>Châteauneuf-du-Faou (75 km)</li>
+                    <li>Carhaix-Plouguer (98 km)</li>
+                </ul>
+                <div class="lb-section-title">Highlights</div>
+                <ul>
+                    <li>54 canal locks</li>
+                    <li>Lac de Guerlédan detour</li>
+                    <li>Monts d'Arrée forest</li>
+                </ul>
+                <div class="lb-section-title">Overnight — Pontivy</div>
+                <div class="lb-row">Train station ✓ · historic château town</div>
+                <div class="lb-row"><strong>Camping Roscanvel</strong> — €20–28/pp, canal-side, showers</div>
+                <div class="lb-row"><strong>Gîte d'étape municipal</strong> — €18–25/pp, communal dining</div>
+            `,
+            day2: `
+                <div class="lb-title">Day 2: Pontivy → Josselin</div>
+                <div class="lb-sub">48 km • ~3 hours • Difficulty 2/5 (easiest day)</div>
+                <div class="lb-section-title">Key stops</div>
+                <ul>
+                    <li>Gouarec (24 km) — midpoint café</li>
+                    <li>Rohan (36 km) — lunch / abbey</li>
+                </ul>
+                <div class="lb-section-title">Highlights</div>
+                <ul>
+                    <li>Rigole d'Hilvern (canal engineering)</li>
+                    <li>Abbaye de Timadeuc</li>
+                    <li>River views</li>
+                </ul>
+                <div class="lb-section-title">Overnight — Josselin</div>
+                <div class="lb-row">Train station ✓ · medieval castle town</div>
+                <div class="lb-row"><strong>Camping de Josselin</strong> — €18–25/pp, on river, full facilities</div>
+                <div class="lb-row"><strong>Gîte d'étape</strong> — €18–25/pp, town centre</div>
+            `,
+            day3: `
+                <div class="lb-title">Day 3: Josselin → Nantes</div>
+                <div class="lb-sub">92 km • ~5.5 hours • Difficulty 2–3/5</div>
+                <div class="lb-section-title">Key stops</div>
+                <ul>
+                    <li>Malestroit (20 km) — medieval town</li>
+                    <li>Peillac (66 km) — water/services</li>
+                    <li>Redon (83 km) — lunch, river town</li>
+                </ul>
+                <div class="lb-section-title">Highlights</div>
+                <ul>
+                    <li>Medieval villages (Josselin, Malestroit)</li>
+                    <li>Île-aux-Pies</li>
+                    <li>Marais nature reserve</li>
+                </ul>
+                <div class="lb-section-title">Finish — Nantes</div>
+                <div class="lb-row">Train hub — Paris (2h15), Rennes (1h15), Brest (3h30)</div>
+                <div class="lb-row">Caution: urban navigation through city centre on approach</div>
+            `
+        };
+
+        // Draw route polylines with hover interactions (replaces click-to-alert)
+        const day1Line = L.polyline(day1Route, {
+            color: '#FF6B6B',
+            weight: 4,
+            opacity: 0.8
+        }).addTo(map);
+
+        const day2Line = L.polyline(day2Route, {
+            color: '#FFD93D',
+            weight: 4,
+            opacity: 0.8
+        }).addTo(map);
+
+        const day3Line = L.polyline(day3Route, {
+            color: '#6BCB77',
+            weight: 4,
+            opacity: 0.8
+        }).addTo(map);
+
+        function wireRouteHover(line, dayKey, dayClass) {
+            line.on('mouseover', function() {
+                line.setStyle({ weight: 7 });
+                setLightbox(dayClass, dayLightboxHTML[dayKey]);
+            });
+            line.on('mouseout', function() {
+                line.setStyle({ weight: 4 });
+                resetLightbox();
+            });
+        }
+
+        wireRouteHover(day1Line, 'day1', 'day1-active');
+        wireRouteHover(day2Line, 'day2', 'day2-active');
+        wireRouteHover(day3Line, 'day3', 'day3-active');
+
+        // Define stops with details (6 day-boundary points + intermediate stops)
+        const stops = [
+            { name: 'Brest', lat: 48.3905, lng: -4.4861, day: 1, type: 'start', distance: '0 km', time: 'Start', detail: 'Départ — Canal de Nantes à Brest' },
+            { name: 'Pontivy', lat: 47.9625, lng: -3.1850, day: 1, type: 'overnight', distance: '106 km', time: '6.5h',
+              detail: 'Medieval castle town, train station ✓',
+              accommodation: ['Camping Roscanvel — €20–28/pp', 'Gîte d\'étape municipal — €18–25/pp'] },
+            { name: 'Josselin', lat: 47.9358, lng: -2.6317, day: 2, type: 'overnight', distance: '48 km', time: '3h',
+              detail: 'Medieval gem, castle, train station ✓',
+              accommodation: ['Camping de Josselin — €18–25/pp', 'Gîte d\'étape — €18–25/pp'] },
+            { name: 'Nantes', lat: 47.2171, lng: -1.5532, day: 3, type: 'end', distance: '92 km', time: '5.5h', detail: 'Finish line, train hub' },
+            { name: 'Châteaulin', lat: 48.2683, lng: -3.8917, day: 1, type: 'stop', distance: '43 km', time: '2.5h', detail: 'Café & water stop' },
+            { name: 'Carhaix', lat: 48.0733, lng: -3.6286, day: 1, type: 'stop', distance: '98 km', time: '6h', detail: 'Services & repairs' },
+            { name: 'Malestroit', lat: 47.8317, lng: -2.4650, day: 3, type: 'stop', distance: '20 km', time: '1.2h', detail: 'Medieval town' },
+            { name: 'Redon', lat: 47.6517, lng: -2.3050, day: 3, type: 'stop', distance: '83 km', time: '5h', detail: 'Lunch stop, river town' }
+        ];
+
+        const dayClassFor = (day) => day === 1 ? 'day1-active' : (day === 2 ? 'day2-active' : 'day3-active');
+        const markerColorFor = (day) => day === 1 ? '#FF6B6B' : (day === 2 ? '#FFD93D' : '#6BCB77');
+
+        // Create markers for stops
+        stops.forEach(stop => {
+            let markerColor;
+            let markerIcon;
+
+            if (stop.type === 'start') {
+                markerColor = '#00A896';
+                markerIcon = '🚴';
+            } else if (stop.type === 'overnight') {
+                markerColor = markerColorFor(stop.day);
+                markerIcon = '🏨';
+            } else if (stop.type === 'end') {
+                markerColor = '#6BCB77';
+                markerIcon = '🏁';
+            } else {
+                markerColor = markerColorFor(stop.day);
+                markerIcon = '🛑';
+            }
+
+            const marker = L.circleMarker([stop.lat, stop.lng], {
+                radius: 8,
+                fillColor: markerColor,
+                color: 'white',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(map);
+
+            // Small hover tooltip: town name + distance
+            marker.bindTooltip(`${markerIcon} ${stop.name} • ${stop.distance}`, {
+                className: 'stop-tooltip',
+                direction: 'top',
+                offset: [0, -8]
+            });
+
+            // Expanded lightbox content on hover
+            let lb = `<div class="lb-title">${markerIcon} ${stop.name}</div>`;
+            lb += `<div class="lb-sub">${stop.distance} into the day • ${stop.time}</div>`;
+            if (stop.detail) {
+                lb += `<div class="lb-row">${stop.detail}</div>`;
+            }
+            if (stop.accommodation) {
+                lb += `<div class="lb-section-title">Accommodation</div><ul>`;
+                stop.accommodation.forEach(a => { lb += `<li>${a}</li>`; });
+                lb += `</ul>`;
+            }
+
+            marker.on('mouseover', function() {
+                setLightbox(dayClassFor(stop.day), lb);
+            });
+            marker.on('mouseout', function() {
+                resetLightbox();
+            });
+        });
+
+        // Switch between realistic and stylized maps
+        function switchMap(type, evt) {
+            // Update buttons
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (evt && evt.target) {
+                evt.target.classList.add('active');
+            }
+
+            // Switch layers
+            if (type === 'realistic') {
+                map.removeLayer(stylizedLayer);
+                map.addLayer(realisticLayer);
+                currentMapType = 'realistic';
+            } else {
+                map.removeLayer(realisticLayer);
+                map.addLayer(stylizedLayer);
+                currentMapType = 'stylized';
+            }
+        }
+
+        // Fit map to bounds
+        const bounds = L.latLngBounds(routeCoordinates);
+        map.fitBounds(bounds, { padding: [50, 50] });
+    </script>
+</body>
+</html>
