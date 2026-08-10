@@ -114,9 +114,9 @@
         }
 
         .day1 { background: #3b82f6; }
-        .day2 { background: #10b981; }
+        .day2a { background: #10b981; }
+        .day2b { background: #8b5cf6; }
         .train { background: #f59e0b; }
-        .family { background: #8b5cf6; }
 
         .map-wrap {
             position: relative;
@@ -153,9 +153,9 @@
         }
 
         #lightbox.day1-active { border-top-color: #3b82f6; }
-        #lightbox.day2-active { border-top-color: #10b981; }
+        #lightbox.day2a-active { border-top-color: #10b981; }
+        #lightbox.day2b-active { border-top-color: #8b5cf6; }
         #lightbox.train-active { border-top-color: #f59e0b; }
-        #lightbox.family-active { border-top-color: #8b5cf6; }
 
         #lightbox .lb-title {
             font-weight: 700;
@@ -308,16 +308,16 @@
                 </div>
                 <div class="legend-item">
                     <div class="legend-color day1"></div>
-                    <span>Day 1 Cycle (112 km)</span>
+                    <span>Day 1: Brest → Redon (112 km)</span>
                 </div>
                 <div class="legend-item">
-                    <div class="legend-color day2"></div>
-                    <span>Day 2 Cycle (81 km)</span>
+                    <div class="legend-color day2a"></div>
+                    <span>Day 2a: Redon → Nort-sur-Erdre (53 km)</span>
                 </div>
                 <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; margin-bottom: 12px; font-weight: 600; font-size: 12px; text-transform: uppercase; color: #4b5563;">Family Join Option</div>
                 <div class="legend-item">
-                    <div class="legend-color family"></div>
-                    <span>Family Route (28 km)</span>
+                    <div class="legend-color day2b"></div>
+                    <span>Day 2b: Nort-sur-Erdre → Station Nuage (28 km)</span>
                 </div>
             </div>
         </div>
@@ -401,7 +401,7 @@
             [48.1, -3.8],
             [48.3905, -4.4861], // Brest
 
-            // Day 1: Brest to Redon (112 km)
+            // Day 1: Brest to Redon (112 km on canal)
             [48.3905, -4.4861], // Brest
             [48.25, -4.2],
             [48.0, -3.8],
@@ -409,28 +409,26 @@
             [47.7, -2.8],
             [47.6520, -2.0883], // Redon
 
-            // Day 2: Redon to Nantes (81 km)
+            // Day 2a: Redon to Nort-sur-Erdre (53 km on canal)
             [47.6520, -2.0883], // Redon
-            [47.55, -2.1],
-            [47.4, -1.9],
-            [47.3, -1.7],
-            [47.2171, -1.5532]  // Nantes
+            [47.6, -2.1],
+            [47.55, -2.05],
+            [47.5, -1.95],
+            [47.4419, -1.5032], // Nort-sur-Erdre
+
+            // Day 2b: Nort-sur-Erdre to Station Nuage (28 km - family-friendly final leg)
+            [47.4419, -1.5032], // Nort-sur-Erdre
+            [47.4, -1.51],
+            [47.35, -1.515],
+            [47.3, -1.515],
+            [47.2102, -1.5121]  // Station Nuage
         ];
 
         // Route segments
         const trainRoute = routeCoordinates.slice(0, 5);
         const day1Route = routeCoordinates.slice(4, 11);
-        const day2Route = routeCoordinates.slice(10, 15);
-
-        // Family join route: Nort-sur-Erdre to Station Nuage (28 km)
-        const familyJoinRoute = [
-            [47.4419, -1.5032], // Nort-sur-Erdre station
-            [47.4, -1.51],
-            [47.35, -1.51],
-            [47.3, -1.515],
-            [47.25, -1.515],
-            [47.2102, -1.5121]  // Station Nuage
-        ];
+        const day2aRoute = routeCoordinates.slice(10, 15); // Redon to Nort-sur-Erdre (canal)
+        const day2bRoute = routeCoordinates.slice(14, 20); // Nort-sur-Erdre to Station Nuage (family)
 
         const dayLightboxHTML = {
             train: `
@@ -465,65 +463,64 @@
                 <div class="lb-row"><strong>Train access:</strong> 9 direct TER/day to Nantes (42 min)</div>
                 <div class="lb-row">Medieval architecture, excellent services & cafés</div>
             `,
-            day2: `
-                <div class="lb-title">Day 2: Redon → Nantes</div>
-                <div class="lb-sub">81 km • ~5–5.5 hours • Canal + Erdre valley</div>
+            day2a: `
+                <div class="lb-title">Day 2a: Redon → Nort-sur-Erdre</div>
+                <div class="lb-sub">53 km • ~3–3.5 hours • Canal towpath</div>
                 <div class="lb-section-title">Route</div>
-                <div class="lb-row"><strong>First segment:</strong> Canal towpath (Redon section)</div>
-                <div class="lb-row"><strong>Second segment:</strong> Erdre valley scenic route</div>
+                <div class="lb-row"><strong>Terrain:</strong> 100% Vélodyssée canal path</div>
                 <ul>
-                    <li>Transition from rural Morbihan to Loire-Atlantic wetlands</li>
-                    <li>Marshes and nature reserves</li>
-                    <li>Final approach into Nantes city centre</li>
+                    <li>Flat, scenic towpath alongside Ille-et-Vilaine river</li>
+                    <li>Rural Breton countryside</li>
+                    <li>Several historic locks and bridges</li>
+                    <li>Rest stops at riverside villages</li>
                 </ul>
-                <div class="lb-section-title">Finish — Nantes</div>
-                <div class="lb-row"><strong>Arrival:</strong> Late afternoon (typically 4–5 PM)</div>
-                <div class="lb-row">Major train hub (TER connections throughout Brittany)</div>
-                <div class="lb-row">Urban finish on dedicated city cycle paths</div>
+                <div class="lb-section-title">Arrival: Nort-sur-Erdre</div>
+                <div class="lb-row"><strong>Time:</strong> Mid-morning (typically 11:30 AM–12:30 PM)</div>
+                <div class="lb-row">Train station with bike facilities & café</div>
+                <div class="lb-row">💜 Meeting point for families joining the ride</div>
             `,
-            family: `
-                <div class="lb-title">👨‍👩‍👧‍👦 Family Join Route</div>
-                <div class="lb-sub">Nort-sur-Erdre → Station Nuage (28 km • 1.5–2 hours)</div>
-                <div class="lb-section-title">Morning: Kids & Partners</div>
-                <div class="lb-row"><strong>Depart Nantes by TER:</strong> 7:00–9:00 AM</div>
-                <div class="lb-row"><strong>Direct train to Nort-sur-Erdre:</strong> 36–40 min, €5–10</div>
-                <div class="lb-row">Bike rental + café at station</div>
-                <div class="lb-section-title">Afternoon: Easy Family Cycle</div>
-                <div class="lb-row">Flat voies vertes through scenic Erdre valley</div>
-                <div class="lb-row">Rest stop at Sucé-sur-Erdre (~9 km)</div>
+            day2b: `
+                <div class="lb-title">👨‍👩‍👧‍👦 Day 2b: Nort-sur-Erdre → Station Nuage</div>
+                <div class="lb-sub">28 km • 1.5–2 hours • Family-friendly final leg</div>
+                <div class="lb-section-title">Perfect for Kids & Partners</div>
+                <div class="lb-row"><strong>Morning:</strong> Families board TER from Nantes (7–9 AM)</div>
+                <div class="lb-row"><strong>Arrival:</strong> Nort-sur-Erdre by 9:45 AM</div>
+                <div class="lb-row">Collect rental bikes, café break</div>
+                <div class="lb-section-title">Afternoon Cycle</div>
+                <div class="lb-row"><strong>Terrain:</strong> Voies vertes (dedicated paths) through Erdre valley</div>
                 <ul>
-                    <li>Family-friendly paths, playgrounds access</li>
-                    <li>Beautiful river views</li>
-                    <li>Perfect pace for kids</li>
+                    <li>Scenic riverside meadows</li>
+                    <li>Flat, family-friendly routes</li>
+                    <li>Rest stop at Sucé-sur-Erdre (~9 km)</li>
+                    <li>Beautiful valley views</li>
                 </ul>
                 <div class="lb-section-title">Finish: Station Nuage</div>
-                <div class="lb-row"><strong>2–3 PM arrival</strong> at iconic blue pavilion</div>
-                <div class="lb-row">Celebratory café, crêpes, riverside park</div>
-                <div class="lb-row">Group reunion point with main riders 🎉</div>
+                <div class="lb-row"><strong>2–3 PM arrival</strong> at iconic blue pavilion on Île Forget</div>
+                <div class="lb-row">🎉 Group celebration: café, crêpes, riverside park</div>
             `
         };
 
         // Draw route polylines with hover interactions (replaces click-to-alert)
         const trainLine = L.polyline(trainRoute, {
-            color: '#F59E0B',
+            color: '#f59e0b',
             weight: 4,
             opacity: 0.7,
             dashArray: '5, 5'
         }).addTo(map);
 
         const day1Line = L.polyline(day1Route, {
-            color: '#FF6B6B',
+            color: '#3b82f6',
             weight: 4,
             opacity: 0.8
         }).addTo(map);
 
-        const day2Line = L.polyline(day2Route, {
+        const day2aLine = L.polyline(day2aRoute, {
             color: '#10b981',
             weight: 4,
             opacity: 0.8
         }).addTo(map);
 
-        const familyLine = L.polyline(familyJoinRoute, {
+        const day2bLine = L.polyline(day2bRoute, {
             color: '#8b5cf6',
             weight: 4,
             opacity: 0.8,
@@ -543,8 +540,8 @@
 
         wireRouteHover(trainLine, 'train', 'train-active');
         wireRouteHover(day1Line, 'day1', 'day1-active');
-        wireRouteHover(day2Line, 'day2', 'day2-active');
-        wireRouteHover(familyLine, 'family', 'family-active');
+        wireRouteHover(day2aLine, 'day2a', 'day2a-active');
+        wireRouteHover(day2bLine, 'day2b', 'day2b-active');
 
         // Define stops with details
         const stops = [
@@ -553,13 +550,12 @@
             { name: 'Redon', lat: 47.6520, lng: -2.0883, day: 1, type: 'overnight', distance: '112 km', time: '6.5–7h',
               detail: 'Riverside confluence town, train station ✓',
               accommodation: ['Gîte d\'étape', 'Hotels & campsites available'] },
-            { name: 'Nantes', lat: 47.2171, lng: -1.5532, day: 2, type: 'end', distance: '81 km', time: '5–5.5h', detail: 'Finish line, major train hub' },
-            { name: 'Nort-sur-Erdre', lat: 47.4419, lng: -1.5032, day: 'family', type: 'family-join', distance: '36–40 min by TER', time: '09:45',
-              detail: 'Kids & partners board TER from Nantes (7–9 AM), arrive here, collect bikes',
+            { name: 'Nort-sur-Erdre', lat: 47.4419, lng: -1.5032, day: 2, type: 'midpoint', distance: '53 km', time: '3–3.5h',
+              detail: 'Canal cycling stops here. Family join point from Nantes (TER)',
               accommodation: ['Bike rental', 'Café at station'] },
-            { name: 'Station Nuage', lat: 47.2102, lng: -1.5121, day: 'family', type: 'family-end', distance: '28 km cycle', time: '14:00',
-              detail: 'Celebratory finish — Île Forget, artistic pavilion',
-              accommodation: ['Group reunion', 'Crêpes & drinks'] }
+            { name: 'Station Nuage', lat: 47.2102, lng: -1.5121, day: 2, type: 'end', distance: '28 km (family)', time: '1.5–2h',
+              detail: 'Celebratory finish on Île Forget — group reunion point',
+              accommodation: ['Artistic pavilion', 'Café & crêpes'] }
         ];
 
         const dayClassFor = (day) => day === 0 ? 'train-active' : (day === 1 ? 'day1-active' : (day === 2 ? 'day2-active' : 'family-active'));
@@ -571,25 +567,22 @@
             let markerIcon;
 
             if (stop.type === 'train-start') {
-                markerColor = '#F59E0B';
+                markerColor = '#f59e0b';
                 markerIcon = '🚂';
             } else if (stop.type === 'start') {
-                markerColor = '#FF6B6B';
+                markerColor = '#3b82f6';
                 markerIcon = '🚴';
             } else if (stop.type === 'overnight') {
-                markerColor = markerColorFor(stop.day);
+                markerColor = '#3b82f6';
                 markerIcon = '🏨';
-            } else if (stop.type === 'end') {
-                markerColor = '#10b981';
-                markerIcon = '🏁';
-            } else if (stop.type === 'family-join') {
+            } else if (stop.type === 'midpoint') {
                 markerColor = '#8b5cf6';
                 markerIcon = '👨‍👩‍👧‍👦';
-            } else if (stop.type === 'family-end') {
+            } else if (stop.type === 'end') {
                 markerColor = '#8b5cf6';
                 markerIcon = '🎉';
             } else {
-                markerColor = markerColorFor(stop.day);
+                markerColor = '#10b981';
                 markerIcon = '🛑';
             }
 
