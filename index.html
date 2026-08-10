@@ -113,9 +113,10 @@
             border-radius: 50%;
         }
 
-        .day1 { background: #FF6B6B; }
-        .day2 { background: #6BCB77; }
-        .train { background: #F59E0B; }
+        .day1 { background: #3b82f6; }
+        .day2 { background: #10b981; }
+        .train { background: #f59e0b; }
+        .family { background: #8b5cf6; }
 
         .map-wrap {
             position: relative;
@@ -151,9 +152,10 @@
             pointer-events: none;
         }
 
-        #lightbox.day1-active { border-top-color: #FF6B6B; }
-        #lightbox.day2-active { border-top-color: #6BCB77; }
-        #lightbox.train-active { border-top-color: #F59E0B; }
+        #lightbox.day1-active { border-top-color: #3b82f6; }
+        #lightbox.day2-active { border-top-color: #10b981; }
+        #lightbox.train-active { border-top-color: #f59e0b; }
+        #lightbox.family-active { border-top-color: #8b5cf6; }
 
         #lightbox .lb-title {
             font-weight: 700;
@@ -288,8 +290,8 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🚴 Brest-Nantes Canal Route</h1>
-            <p>Interactive Map • 193 km • 2 Cycling Days • October 3–6, 2026</p>
+            <h1>🚴 Brest-Nantes Canal Charity Ride</h1>
+            <p>Interactive Map • 193 km • 2 Cycling Days • October 3–6, 2026 • Family Join Options Available</p>
         </div>
 
         <div class="controls">
@@ -299,17 +301,23 @@
                 <button class="toggle-btn" onclick="switchMap('stylized', event)">Stylized (Illustrated)</button>
             </div>
             <div class="legend">
+                <div style="margin-bottom: 12px; font-weight: 600; font-size: 12px; text-transform: uppercase; color: #4b5563;">Main Route</div>
                 <div class="legend-item">
                     <div class="legend-color train"></div>
-                    <span>Train (Nantes → Brest, 3h 25m)</span>
+                    <span>Train (Nantes → Brest)</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color day1"></div>
-                    <span>Day 1 (112 km)</span>
+                    <span>Day 1 Cycle (112 km)</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-color day2"></div>
-                    <span>Day 2 (81 km)</span>
+                    <span>Day 2 Cycle (81 km)</span>
+                </div>
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; margin-bottom: 12px; font-weight: 600; font-size: 12px; text-transform: uppercase; color: #4b5563;">Family Join Option</div>
+                <div class="legend-item">
+                    <div class="legend-color family"></div>
+                    <span>Family Route (28 km)</span>
                 </div>
             </div>
         </div>
@@ -414,6 +422,16 @@
         const day1Route = routeCoordinates.slice(4, 11);
         const day2Route = routeCoordinates.slice(10, 15);
 
+        // Family join route: Nort-sur-Erdre to Station Nuage (28 km)
+        const familyJoinRoute = [
+            [47.4419, -1.5032], // Nort-sur-Erdre station
+            [47.4, -1.51],
+            [47.35, -1.51],
+            [47.3, -1.515],
+            [47.25, -1.515],
+            [47.2102, -1.5121]  // Station Nuage
+        ];
+
         const dayLightboxHTML = {
             train: `
                 <div class="lb-title">🚂 Train Journey</div>
@@ -462,6 +480,26 @@
                 <div class="lb-row"><strong>Arrival:</strong> Late afternoon (typically 4–5 PM)</div>
                 <div class="lb-row">Major train hub (TER connections throughout Brittany)</div>
                 <div class="lb-row">Urban finish on dedicated city cycle paths</div>
+            `,
+            family: `
+                <div class="lb-title">👨‍👩‍👧‍👦 Family Join Route</div>
+                <div class="lb-sub">Nort-sur-Erdre → Station Nuage (28 km • 1.5–2 hours)</div>
+                <div class="lb-section-title">Morning: Kids & Partners</div>
+                <div class="lb-row"><strong>Depart Nantes by TER:</strong> 7:00–9:00 AM</div>
+                <div class="lb-row"><strong>Direct train to Nort-sur-Erdre:</strong> 36–40 min, €5–10</div>
+                <div class="lb-row">Bike rental + café at station</div>
+                <div class="lb-section-title">Afternoon: Easy Family Cycle</div>
+                <div class="lb-row">Flat voies vertes through scenic Erdre valley</div>
+                <div class="lb-row">Rest stop at Sucé-sur-Erdre (~9 km)</div>
+                <ul>
+                    <li>Family-friendly paths, playgrounds access</li>
+                    <li>Beautiful river views</li>
+                    <li>Perfect pace for kids</li>
+                </ul>
+                <div class="lb-section-title">Finish: Station Nuage</div>
+                <div class="lb-row"><strong>2–3 PM arrival</strong> at iconic blue pavilion</div>
+                <div class="lb-row">Celebratory café, crêpes, riverside park</div>
+                <div class="lb-row">Group reunion point with main riders 🎉</div>
             `
         };
 
@@ -480,9 +518,16 @@
         }).addTo(map);
 
         const day2Line = L.polyline(day2Route, {
-            color: '#6BCB77',
+            color: '#10b981',
             weight: 4,
             opacity: 0.8
+        }).addTo(map);
+
+        const familyLine = L.polyline(familyJoinRoute, {
+            color: '#8b5cf6',
+            weight: 4,
+            opacity: 0.8,
+            dashArray: '3, 3'
         }).addTo(map);
 
         function wireRouteHover(line, dayKey, dayClass) {
@@ -499,6 +544,7 @@
         wireRouteHover(trainLine, 'train', 'train-active');
         wireRouteHover(day1Line, 'day1', 'day1-active');
         wireRouteHover(day2Line, 'day2', 'day2-active');
+        wireRouteHover(familyLine, 'family', 'family-active');
 
         // Define stops with details
         const stops = [
@@ -507,11 +553,17 @@
             { name: 'Redon', lat: 47.6520, lng: -2.0883, day: 1, type: 'overnight', distance: '112 km', time: '6.5–7h',
               detail: 'Riverside confluence town, train station ✓',
               accommodation: ['Gîte d\'étape', 'Hotels & campsites available'] },
-            { name: 'Nantes', lat: 47.2171, lng: -1.5532, day: 2, type: 'end', distance: '81 km', time: '5–5.5h', detail: 'Finish line, major train hub' }
+            { name: 'Nantes', lat: 47.2171, lng: -1.5532, day: 2, type: 'end', distance: '81 km', time: '5–5.5h', detail: 'Finish line, major train hub' },
+            { name: 'Nort-sur-Erdre', lat: 47.4419, lng: -1.5032, day: 'family', type: 'family-join', distance: '36–40 min by TER', time: '09:45',
+              detail: 'Kids & partners board TER from Nantes (7–9 AM), arrive here, collect bikes',
+              accommodation: ['Bike rental', 'Café at station'] },
+            { name: 'Station Nuage', lat: 47.2102, lng: -1.5121, day: 'family', type: 'family-end', distance: '28 km cycle', time: '14:00',
+              detail: 'Celebratory finish — Île Forget, artistic pavilion',
+              accommodation: ['Group reunion', 'Crêpes & drinks'] }
         ];
 
-        const dayClassFor = (day) => day === 0 ? 'train-active' : (day === 1 ? 'day1-active' : 'day2-active');
-        const markerColorFor = (day) => day === 0 ? '#F59E0B' : (day === 1 ? '#FF6B6B' : '#6BCB77');
+        const dayClassFor = (day) => day === 0 ? 'train-active' : (day === 1 ? 'day1-active' : (day === 2 ? 'day2-active' : 'family-active'));
+        const markerColorFor = (day) => day === 0 ? '#F59E0B' : (day === 1 ? '#FF6B6B' : (day === 2 ? '#10b981' : '#8b5cf6'));
 
         // Create markers for stops
         stops.forEach(stop => {
@@ -528,8 +580,14 @@
                 markerColor = markerColorFor(stop.day);
                 markerIcon = '🏨';
             } else if (stop.type === 'end') {
-                markerColor = '#6BCB77';
+                markerColor = '#10b981';
                 markerIcon = '🏁';
+            } else if (stop.type === 'family-join') {
+                markerColor = '#8b5cf6';
+                markerIcon = '👨‍👩‍👧‍👦';
+            } else if (stop.type === 'family-end') {
+                markerColor = '#8b5cf6';
+                markerIcon = '🎉';
             } else {
                 markerColor = markerColorFor(stop.day);
                 markerIcon = '🛑';
